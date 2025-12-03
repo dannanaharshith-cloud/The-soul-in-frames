@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF="8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Soul in Frames | HypeDose</title>
+    <style>
+        /* New Vintage Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&display=swap');
+
+        :root {
+            --bg-color: #050505;
+            --text-main: #e0e0e0;
+            --accent-gold: #FFD700;        
+            --ember-core: #ff3300;
+            --ember-glow: #ff8c00;
+            --font-primary: 'Playfair Display', serif; /* For Titles & Strong Elements */
+            --font-secondary: 'Cormorant Garamond', serif; /* For Body Text */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-secondary);
+            height: 100vh;
+            overflow: hidden; 
+            perspective: 1000px; /* Needed for 3D transition */
+        }
+
+        /* --- BACKGROUND (CONFIRMED PATH FOR UPLOADED IMAGE) --- */
+        .cinematic-bg-container {
+            position: fixed; top: -5%; left: -5%; width: 110%; height: 110%;
+            z-index: 1;
+            /* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+               FIX: Re-confirming the use of the uploaded file path.
+               <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+            */
+            background-image: url('image_e5acf9.jpg'); 
+            background-color: #000; /* Fallback color */
+            background-size: cover;
+            background-position: center center; 
+            background-repeat: no-repeat;
+            /* Darker filter for better text contrast */
+            filter: brightness(0.55) contrast(1.1); 
+            animation: panImage 45s infinite alternate ease-in-out;
+            transition: all 2.5s cubic-bezier(0.7, 0, 0.3, 1); 
+        }
+        
+        /* NEW 3D GLOBE REVOLUTION EFFECT */
+        .cinematic-bg-container.revolving {
+            transform: rotateY(360deg) scale(1.1);
+            filter: brightness(0.3) contrast(1.5);
+        }
+
+        .vignette {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0) 10%, rgba(0,0,0,1) 95%);
+            z-index: 2; pointer-events: none;
+        }
+
+        /* --- TRANSITION REELS --- */
+        #transition-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 5000; display: none; display: flex; justify-content: space-between; pointer-events: none;
+        }
+        .reel-col {
+            width: 33.33%; height: 150%; position: relative; top: -150%; 
+            display: flex; flex-direction: column; background: #000; border-left: 2px solid #333; border-right: 2px solid #333;
+        }
+        .reel-img { width: 100%; height: 33vh; object-fit: cover; filter: grayscale(100%) contrast(1.2); border-bottom: 4px solid #000; opacity: 0.8; }
+        .reel-col::before, .reel-col::after {
+            content: ''; position: absolute; top: 0; bottom: 0; width: 15px;
+            background-image: radial-gradient(#fff 20%, transparent 20%); background-size: 10px 20px; opacity: 0.5; z-index: 5001;
+        }
+        .reel-col::before { left: 5px; } .reel-col::after { right: 5px; }
+        .slide-down { animation: slideDown 2.5s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+        .slide-up { top: 100%; animation: slideUp 2.5s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+        @keyframes slideDown { 0% { transform: translateY(0); } 100% { transform: translateY(150%); } }
+        @keyframes slideUp { 0% { transform: translateY(0); } 100% { transform: translateY(-150%); } }
+
+        /* --- LANDING VIEW --- */
+        #landing-view {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10;
+            display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease;
+        }
+        .frame-wrapper {
+            position: relative; width: 85vw; height: 85vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; border: 2px solid var(--accent-gold);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.15), inset 0 0 40px rgba(255, 215, 0, 0.1);
+            background: rgba(0,0,0,0.2); backdrop-filter: blur(2px);
+        }
+        h1 { font-family: var(--font-primary); font-size: 5vw; color: #fff; text-shadow: 0 10px 30px rgba(0,0,0,1); letter-spacing: 5px; margin-bottom: 10px; text-transform: uppercase; }
+        h1 span { color: var(--accent-gold); font-style: italic; font-family: var(--font-secondary); text-transform: lowercase;}
+        .enter-btn {
+            padding: 18px 50px; background: rgba(0,0,0,0.6); border: 1px solid var(--accent-gold);
+            color: var(--accent-gold); font-family: var(--font-primary); letter-spacing: 4px;
+            cursor: pointer; transition: all 0.4s ease; text-transform: uppercase; font-size: 0.9rem; margin-top: 30px;
+        }
+        .enter-btn:hover { background: var(--accent-gold); color: #000; box-shadow: 0 0 30px var(--accent-gold); }
+
+        /* --- GALLERY VIEW --- */
+        #gallery-view { display: none; position: absolute; top: 0; left: 0; width: 100%; min-height: 100vh; background: #050505; z-index: 20; padding: 100px 40px; opacity: 0; transition: opacity 1s ease; }
+
+        /* =================================================================
+          ULTRA-REALISTIC CIGARETTE ENGINE
+          ================================================================= */
+        .cig-trigger-container {
+            position: fixed; top: 30px; right: 60px; 
+            z-index: 4000; display: none; 
+            flex-direction: column; align-items: flex-end;
+        }
+
+        /* 1. Body */
+        .master-cig {
+            width: 280px; height: 32px;
+            background-color: #f0f0f0;
+            background-image: linear-gradient(to bottom, rgba(255,255,255,0.8) 0%, #e0e0e0 40%, #cccccc 100%);
+            border-radius: 2px 4px 4px 2px;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.8), inset 0 -2px 5px rgba(0,0,0,0.2), 5px 10px 20px rgba(0,0,0,0.8);
+            cursor: pointer; position: relative;
+            display: flex; align-items: center; justify-content: flex-end;
+            transform: rotate(-2deg);
+            transition: width 15s linear, transform 0.3s ease; 
+            overflow: visible;
+        }
+        .master-cig:hover { transform: rotate(0deg) translateX(-5px); }
+        .master-cig.lit { width: 95px; }
+
+        /* 2. Filter */
+        .master-cig::after {
+            content: ''; position: absolute; right: 0; top: 0; width: 85px; height: 100%;
+            background-color: #CD853F;
+            background-image: radial-gradient(rgba(100,50,0,0.3) 1px, transparent 1px), radial-gradient(rgba(255,255,255,0.2) 1px, transparent 1px);
+            background-size: 4px 4px, 6px 6px;
+            border-radius: 0 4px 4px 0;
+            border-left: 4px solid #D4AF37;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.3), inset 0 -2px 5px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        /* 3. Label: HypeDose */
+        .cig-label {
+            position: relative; z-index: 3; font-family: var(--font-primary);
+            text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px; color: #3e2723; font-weight: 800; 
+            margin-right: 20px; opacity: 0.8; white-space: nowrap; transition: opacity 5s ease;
+        }
+        .master-cig.lit .cig-label { opacity: 0; }
+
+        /* 4. Ash & Ember */
+        .cig-ash {
+            position: absolute; left: -8px; top: 0; width: 20px; height: 100%;
+            background: linear-gradient(90deg, #111 0%, #555 40%, #888 80%, #ccc 100%);
+            border-radius: 5px 0 0 5px;
+            -webkit-mask-image: radial-gradient(circle at 0% 50%, transparent 20%, black 25%);
+            z-index: 1;
+        }
+        .master-cig::before {
+            content: ''; position: absolute; left: -4px; top: 2px; width: 8px; height: 28px;
+            background: radial-gradient(circle, #ff4500, #ff8c00);
+            border-radius: 50%; opacity: 0; z-index: 0;
+            box-shadow: -2px 0 20px #ff4500; transition: opacity 0.5s;
+        }
+        .master-cig.lit::before { opacity: 1; animation: burnGlow 0.2s infinite alternate; }
+        @keyframes burnGlow { from { box-shadow: -2px 0 15px #ff4500; filter: brightness(1); } to { box-shadow: -2px 0 30px #ff8c00; filter: brightness(1.3); } }
+
+        /* 6. Smoke */
+        .smoke-container {
+            position: absolute; top: -150px; left: -40px; width: 100px; height: 200px;
+            pointer-events: none; overflow: visible; transition: transform 15s linear; 
+        }
+        .master-cig.lit .smoke-container { transform: translateX(185px); }
+        .smoke-particle {
+            position: absolute; bottom: 20px; left: 30px; width: 40px; height: 40px;
+            background: radial-gradient(circle, rgba(200,200,200,0.4) 0%, rgba(255,255,255,0) 60%);
+            border-radius: 50%; filter: blur(10px); opacity: 0; transform-origin: center bottom;
+        }
+
+        /* 7. Falling Ash */
+        .falling-ash {
+            position: fixed; background: #666; pointer-events: none; z-index: 3999;
+            border-radius: 50%; box-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Dropdown */
+        .cig-dropdown {
+            margin-top: 25px; display: none; flex-direction: column; gap: 8px; align-items: flex-end;
+            max-height: 70vh; overflow-y: auto; overflow-x: visible; padding-right: 5px;
+        }
+        .cig-item {
+            width: 200px; height: 24px; background: #f5f5f5; border-left: 6px solid #cd853f; cursor: pointer; position: relative;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5); font-size: 0.6rem;
+            display: flex; align-items: center; padding-left: 10px; font-family: monospace;
+            transition: 0.2s; opacity: 0; animation: fadeSlideIn 0.3s forwards; color: #333;
+        }
+        .cig-item:hover { transform: translateX(-10px); color: #000; background: #fff; }
+        .add-rec-cig { background: #222; color: var(--accent-gold); border: 1px solid var(--accent-gold); border-left: none; text-align: center; justify-content: center; }
+
+        .rec-input-box { display: none; background: rgba(0,0,0,0.9); border: 1px solid var(--accent-gold); padding: 10px; width: 220px; margin-top: 10px; flex-direction: column; gap: 5px; }
+        .tiny-input { background: #111; border: 1px solid #444; color: #fff; padding: 5px; font-size: 0.7rem; }
+        .tiny-btn { background: var(--accent-gold); border: none; font-size: 0.7rem; cursor: pointer; padding: 3px; font-weight: bold; }
+
+        /* --- CONTROL PANEL (COMBINED SEARCH) --- */
+        .control-panel { 
+            display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; 
+            max-width: 900px; margin: 0 auto 50px auto; 
+        }
+        .input-group { position: relative; min-width: 200px; }
+        
+        .search-input, .genre-select {
+            width: 100%; background: rgba(255,255,255,0.05); border: 1px solid #444;
+            padding: 15px; font-family: var(--font-secondary); font-size: 0.9rem; color: #fff;
+            outline: none; transition: 0.3s;
+        }
+        .search-input:focus, .genre-select:focus { border-color: var(--accent-gold); background: rgba(0,0,0,0.8); }
+        .search-label { position: absolute; top: -10px; left: 10px; background: #050505; padding: 0 5px; font-size: 0.7rem; color: var(--accent-gold); letter-spacing: 1px; }
+        option { background: #111; color: #fff; padding: 10px; }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; padding-bottom: 100px; }
+        .movie-card { background: #111; border: 1px solid #333; display: flex; flex-direction: column; transition: 0.4s; overflow: hidden; height: 500px; position: relative; cursor: pointer; }
+        .movie-card:hover { border-color: var(--accent-gold); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+        .movie-img { width: 100%; height: 320px; object-fit: cover; filter: grayscale(40%); transition: 0.5s; }
+        .movie-card:hover .movie-img { filter: grayscale(0%); height: 300px; }
+        .movie-info { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; gap: 8px; }
+        .movie-title { font-family: var(--font-primary); color: var(--accent-gold); font-size: 1.1rem; line-height: 1.2; }
+        .movie-meta { font-size: 0.7rem; color: #888; display: flex; justify-content: space-between; text-transform: uppercase; letter-spacing: 1px;}
+        .ott-avail { margin-top: auto; padding-top: 15px; border-top: 1px solid #333; font-size: 0.7rem; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 5px;}
+
+        /* --- MODAL --- */
+        .modal { display: none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.95); backdrop-filter: blur(5px); justify-content: center; align-items: center; opacity: 0; transition: opacity 0.5s ease; }
+        .modal-content { background: #111; border: 1px solid var(--accent-gold); width: 90%; max-width: 900px; display: flex; flex-direction: row; overflow: hidden; max-height: 80vh; box-shadow: 0 0 50px rgba(255, 215, 0, 0.1); }
+        .modal-poster { width: 40%; object-fit: cover; }
+        .modal-details { padding: 40px; width: 60%; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;}
+        .modal-title { font-family: var(--font-primary); font-size: 2.5rem; color: var(--accent-gold); line-height: 1; }
+        .modal-plot { font-family: var(--font-secondary); font-size: 1.2rem; line-height: 1.6; color: #ddd; }
+        .trailer-preview { margin-top: 20px; width: 100%; height: 150px; background-size: cover; background-position: center; border: 2px solid #333; position: relative; cursor: pointer; transition: 0.3s; border-radius: 8px; overflow: hidden; }
+        .trailer-preview:hover { border-color: #ff0000; transform: scale(1.02); }
+        .play-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50px; height: 50px; background: rgba(255,0,0,0.9); border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 20px rgba(255,0,0,0.5); }
+        .play-icon::after { content: ''; width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 14px solid white; margin-left: 3px; }
+        .trailer-text { position: absolute; bottom: 10px; left: 10px; color: #fff; font-size: 0.8rem; letter-spacing: 1px; z-index: 2; text-shadow: 0 2px 5px #000; }
+        .close-modal { position: absolute; top: 20px; right: 40px; color: #fff; font-size: 3rem; cursor: pointer; z-index: 1001; }
+        .loader { display: none; width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid var(--accent-gold); border-radius: 50%; animation: spin 1s linear infinite; margin: 20px auto; }
+        .nav-btn-back { position: fixed; top: 30px; left: 30px; z-index: 100; background: transparent; border: none; color: var(--accent-gold); font-family: var(--font-primary); font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.3s; opacity: 0; pointer-events: none; }
+        .nav-btn-back:hover { text-shadow: 0 0 10px var(--accent-gold); transform: translateX(-5px); }
+        .nav-btn-back::before { content: '←'; font-size: 1.5rem; }
+
+        @keyframes panImage { 0% { transform: scale(1); } 100% { transform: scale(1.08); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) { .modal-content { flex-direction: column; overflow-y: scroll; } .modal-poster { width: 100%; height: 250px; } .modal-details { width: 100%; padding: 20px; } .reel-col { width: 33%; } .cig-trigger-container { right: 10px; } }
+    </style>
+</head>
+<body>
+
+    <div class="cinematic-bg-container" id="bg-collage"></div>
+    <div class="vignette"></div>
+
+    <div id="transition-layer" style="display:none;">
+        <div class="reel-col" id="reel1"></div>
+        <div class="reel-col" id="reel2"></div>
+        <div class="reel-col" id="reel3"></div>
+    </div>
+
+    <section id="landing-view">
+        <div class="frame-wrapper">
+            <div style="text-align: center;">
+                <h1>The Soul <span>in</span> Frames</h1>
+                <button class="enter-btn" onclick="goForward()">BEGIN YOUR HIGH</button>
+            </div>
+        </div>
+    </section>
+
+    <button class="nav-btn-back" id="back-btn" onclick="goBack()">Exit the High</button>
+
+    <div class="cig-trigger-container" id="cigTrigger">
+        <div class="master-cig" id="masterCig" onclick="toggleLight()">
+            <div class="smoke-container" id="smokeEngine"></div>
+            <div class="cig-ash"></div>
+            <div class="cig-label">HypeDose</div>
+        </div>
+        
+        <div class="cig-dropdown" id="cigDropdown">
+            <div class="rec-input-box" id="recInputBox">
+                <input type="text" id="recTitle" class="tiny-input" placeholder="Title">
+                <input type="text" id="recPlot" class="tiny-input" placeholder="Thoughts...">
+                <input type="text" id="recImg" class="tiny-input" placeholder="Img URL (Opt)">
+                <button class="tiny-btn" onclick="submitRec()">ADD</button>
+            </div>
+            <div class="cig-item add-rec-cig" onclick="toggleRecBox()">+ ADD TO PACK</div>
+            <div id="cigListContainer" style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;"></div>
+        </div>
+    </div>
+
+    <section id="gallery-view">
+        <div class="control-panel">
+            <div class="input-group" style="flex: 1;">
+                <span class="search-label">GENRE</span>
+                <select id="genreSelect" class="genre-select">
+                    <option value="">All Genres</option>
+                    <option value="Action">Action</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Sci-Fi">Sci-Fi</option>
+                    <option value="Horror">Horror</option>
+                    <option value="Romance">Romance</option>
+                </select>
+            </div>
+            
+            <div class="input-group" style="flex: 2;">
+                <span class="search-label">CHOOSE YOUR RUSH</span>
+                <input type="text" id="universalInput" class="search-input" placeholder="Type any movie or series name...">
+            </div>
+        </div>
+        
+        <div class="loader" id="loader"></div>
+        <div class="gallery-grid" id="grid-container"></div>
+    </section>
+
+    <div id="movieModal" class="modal">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <script>
+        // Note: Using a public, non-sensitive key for this OMDb API example.
+        const API_KEY = 'b6003d8a'; 
+        const BASE_URL = 'https://www.omdbapi.com/';
+        const initList = [
+            { t: "Inception", type: "movie", y: "2010" },
+            { t: "The Boys", type: "series", y: "" },
+            { t: "Interstellar", type: "movie", y: "2014" },
+            { t: "Stranger Things", type: "series", y: "" },
+            { t: "The Godfather", type: "movie", y: "1972" },
+            { t: "Breaking Bad", type: "series", y: "" }
+        ];
+
+        // --- REEL DATA ---
+        const directors = [
+            "https://images.unsplash.com/photo-1542204165-65bf26472b9b?q=80&w=400",
+            "https://images.unsplash.com/photo-1550948537-130a1ce83314?q=80&w=400",
+            "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=400",
+            "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=400",
+            "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=400",
+            "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=400"
+        ];
+        function populateReels() {
+            [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')].forEach(reel => {
+                [...directors, ...directors].forEach(src => {
+                    const img = document.createElement('img'); img.src = src; img.className = 'reel-img'; reel.appendChild(img);
+                });
+            });
+        }
+        populateReels();
+
+        // --- PHYSICS ENGINE: SMOKE & FALLING ASH ---
+        let smokeInterval, ashInterval;
+        
+        function toggleLight() {
+            const master = document.getElementById('masterCig');
+            const dropdown = document.getElementById('cigDropdown');
+            const engine = document.getElementById('smokeEngine');
+            
+            if(master.classList.contains('lit')) {
+                master.classList.remove('lit');
+                dropdown.style.display = 'none';
+                clearInterval(smokeInterval);
+                clearInterval(ashInterval);
+                engine.innerHTML = ''; 
+            } else {
+                master.classList.add('lit');
+                dropdown.style.display = 'flex';
+                renderCigs();
+                startSmoke(engine);
+                startAsh();
+            }
+        }
+
+        function startSmoke(container) {
+            smokeInterval = setInterval(() => {
+                const puff = document.createElement('div');
+                puff.className = 'smoke-particle';
+                const size = Math.random() * 30 + 10; 
+                const duration = Math.random() * 2 + 3; 
+                const drift = (Math.random() - 0.7) * 80; 
+                puff.style.width = ${size}px; puff.style.height = ${size}px;
+                
+                const animName = smoke-${Math.floor(Math.random()*1000)};
+                const styleSheet = document.styleSheets[0];
+                styleSheet.insertRule(@keyframes ${animName} { 0% { transform: translateY(0) scale(1); opacity: 0.4; } 100% { transform: translateY(-120px) translateX(${drift}px) scale(3); opacity: 0; } }, styleSheet.cssRules.length);
+                
+                puff.style.animation = ${animName} ${duration}s forwards ease-out;
+                container.appendChild(puff);
+                setTimeout(() => puff.remove(), duration * 1000);
+            }, 150);
+        }
+
+        function startAsh() {
+            const masterCig = document.getElementById('masterCig');
+            ashInterval = setInterval(() => {
+                if(Math.random() > 0.3) return;
+                const ash = document.createElement('div');
+                ash.className = 'falling-ash';
+                const size = Math.random() * 4 + 2; 
+                ash.style.width = ${size}px; ash.style.height = ${size}px;
+                ash.style.backgroundColor = Math.random() > 0.5 ? '#666' : '#ccc';
+                
+                const rect = masterCig.getBoundingClientRect();
+                ash.style.left = (rect.left + Math.random() * 5) + 'px';
+                ash.style.top = (rect.top + rect.height/2) + 'px';
+
+                const dropDuration = Math.random() * 1 + 1; 
+                const rotation = Math.random() * 360;
+                const driftX = (Math.random() - 0.5) * 50;
+                const animName = ashDrop-${Math.floor(Math.random()*10000)};
+                const styleSheet = document.styleSheets[0];
+                
+                styleSheet.insertRule(@keyframes ${animName} { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 80% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(300px) translateX(${driftX}px) rotate(${rotation}deg); } }, styleSheet.cssRules.length);
+                ash.style.animation = ${animName} ${dropDuration}s forwards linear;
+                document.body.appendChild(ash);
+                setTimeout(() => ash.remove(), dropDuration * 1000);
+            }, 200);
+        }
+
+        function toggleRecBox() {
+            const box = document.getElementById('recInputBox');
+            box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function submitRec() {
+            const title = document.getElementById('recTitle').value;
+            const plot = document.getElementById('recPlot').value;
+            const img = document.getElementById('recImg').value || https://placehold.co/150x225/222/FFD700?text=USER+PICK;
+            if(!title) return;
+            
+            const newRec = { Title: title, Year: "User Rec", Poster: img, Type: "rec", Genre: "Pick", Plot: plot, imdbID: "U_"+Date.now(), imdbRating: "10" };
+            let saved = JSON.parse(localStorage.getItem('userRecs')) || [];
+            saved.push(newRec);
+            localStorage.setItem('userRecs', JSON.stringify(saved));
+            
+            renderCigs(); 
+            document.getElementById('recTitle').value = '';
+            document.getElementById('recPlot').value = '';
+            toggleRecBox();
+        }
+
+        function renderCigs() {
+            const container = document.getElementById('cigListContainer');
+            container.innerHTML = '';
+            let saved = JSON.parse(localStorage.getItem('userRecs')) || [];
+            saved.forEach(rec => {
+                const item = document.createElement('div');
+                item.className = 'cig-item';
+                item.innerText = rec.Title;
+                item.onclick = () => openModal(rec);
+                container.appendChild(item);
+            });
+        }
+
+        // --- NAVIGATION ---
+        function goForward() {
+            const bgContainer = document.getElementById('bg-collage');
+            document.getElementById('transition-layer').style.display = 'flex';
+            
+            // 1. Start the 3D Revolution Effect
+            bgContainer.classList.add('revolving');
+
+            // 2. Start the Film Reel Transition
+            document.getElementById('reel1').classList.add('slide-down');
+            document.getElementById('reel2').classList.add('slide-up');
+            document.getElementById('reel3').classList.add('slide-down');
+            document.getElementById('landing-view').style.opacity = '0';
+            
+            setTimeout(() => {
+                document.getElementById('landing-view').style.display = 'none';
+                document.getElementById('gallery-view').style.display = 'block';
+                document.body.style.overflowY = 'auto';
+                document.getElementById('back-btn').style.opacity = '1';
+                document.getElementById('back-btn').style.pointerEvents = 'all';
+                document.getElementById('cigTrigger').style.display = 'flex';
+                
+                if(document.getElementById('grid-container').innerHTML === "") loadInitial();
+                
+                setTimeout(() => { document.getElementById('gallery-view').style.opacity = '1'; }, 100);
+
+                setTimeout(() => {
+                    // 3. Stop the 3D Revolution Effect and Reset
+                    bgContainer.classList.remove('revolving');
+
+                    // 4. Reset Reel Animation
+                    document.getElementById('transition-layer').style.display = 'none';
+                    document.getElementById('reel1').classList.remove('slide-down');
+                    document.getElementById('reel2').classList.remove('slide-up');
+                    document.getElementById('reel3').classList.remove('slide-down');
+                }, 2500); 
+            }, 2500);
+        }
+
+        function goBack() {
+            document.getElementById('gallery-view').style.opacity = '0';
+            document.getElementById('back-btn').style.opacity = '0';
+            document.getElementById('cigTrigger').style.display = 'none';
+            document.body.style.overflowY = 'hidden';
+
+            setTimeout(() => {
+                document.getElementById('gallery-view').style.display = 'none';
+                document.getElementById('landing-view').style.display = 'flex';
+                setTimeout(() => { document.getElementById('landing-view').style.opacity = '1'; }, 1000);
+            }, 1000);
+        }
+
+        // --- UNIVERSAL SEARCH ---
+        const universalInput = document.getElementById('universalInput');
+        const genreSelect = document.getElementById('genreSelect');
+
+        universalInput.addEventListener('keypress', function (e) { 
+            if (e.key === 'Enter') { performSearch(universalInput.value); } 
+        });
+        
+        genreSelect.addEventListener('change', function() {
+            if(universalInput.value) performSearch(universalInput.value);
+        });
+
+        async function performSearch(term) {
+            if (!term) return;
+            const grid = document.getElementById('grid-container');
+            const loader = document.getElementById('loader');
+            const selectedGenre = genreSelect.value;
+            grid.innerHTML = ''; loader.style.display = 'block';
+
+            try {
+                // Search without specifying type (returns mixed results)
+                const response = await fetch(${BASE_URL}?s=${encodeURIComponent(term)}&apikey=${API_KEY});
+                const data = await response.json();
+                loader.style.display = 'none';
+
+                if (data.Response === "True") {
+                    for (const item of data.Search) {
+                        if(item.Poster === "N/A") continue;
+                        const detailRes = await fetch(${BASE_URL}?i=${item.imdbID}&apikey=${API_KEY});
+                        const detailData = await detailRes.json();
+                        if (detailData.Response === "True" && (!selectedGenre || detailData.Genre.includes(selectedGenre))) {
+                             createCard(detailData);
+                        }
+                    }
+                } else { grid.innerHTML = <p style="color:#666; width:100%; grid-column:1/-1; text-align:center;">No archives found.</p>; }
+            } catch (error) { loader.style.display = 'none'; console.error("Search failed:", error); }
+        }
+
+        async function loadInitial() {
+            const loader = document.getElementById('loader');
+            loader.style.display = 'block';
+            const fetchPromises = initList.map(item => fetch(${BASE_URL}?t=${encodeURIComponent(item.t)}&type=${item.type}&y=${item.y}&apikey=${API_KEY}).then(res => res.json()));
+            
+            try {
+                const results = await Promise.all(fetchPromises);
+                results.forEach(data => {
+                    if(data.Response === "True") createCard(data);
+                });
+            } catch (error) {
+                console.error("Initial load failed:", error);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        function createCard(data) {
+            const grid = document.getElementById('grid-container');
+            let ott = "Check JustWatch";
+            const prod = (data.Production || "").toLowerCase(); const plot = (data.Plot || "").toLowerCase();
+            if (prod.includes("netflix") || plot.includes("netflix")) ott = "Netflix";
+            else if (prod.includes("amazon") || plot.includes("amazon")) ott = "Prime Video";
+            else if (prod.includes("disney") || prod.includes("marvel")) ott = "Disney+ Hotstar";
+            else if (prod.includes("hbo")) ott = "JioCinema";
+            if(data.Type === 'series') ott = "Netflix / Prime Video";
+            if(data.Type === 'rec') ott = "User Pick";
+
+            const card = document.createElement('div');
+            card.className = 'movie-card';
+            card.onclick = () => openModal(data);
+            card.innerHTML = `
+                <img src="${data.Poster}" onerror="this.onerror=null; this.src='https://placehold.co/300x450/111/444?text=Poster+Unavailable';" class="movie-img">
+                <div class="movie-info">
+                    <div class="movie-meta"><span>${data.Type}</span><span>★ ${data.imdbRating}</span></div>
+                    <div class="movie-title">${data.Title} <span style="font-size:0.8rem; color:#666">(${data.Year})</span></div>
+                    <div style="font-size:0.75rem; color:#aaa;">${data.Genre || 'N/A'}</div>
+                    <div class="ott-avail">Available: ${ott}</div>
+                </div>
+            `;
+            grid.appendChild(card);
+        }
+
+        const modal = document.getElementById('movieModal');
+        const modalContent = document.getElementById('modalContent');
+        function openModal(data) {
+            const trailerUrl = https://www.youtube.com/results?search_query=${encodeURIComponent(data.Title + " " + data.Year + " trailer")};
+            modalContent.innerHTML = `
+                <img src="${data.Poster}" onerror="this.onerror=null; this.src='https://placehold.co/300x450/111/444?text=Poster+Unavailable';" class="modal-poster">
+                <div class="modal-details">
+                    <div class="modal-title">${data.Title}</div>
+                    <div class="modal-meta">${data.Year} • ${data.Genre || 'N/A'} • ${data.Runtime || 'N/A'}</div>
+                    <div style="font-size:0.9rem; color:#888;">Rating: <span style="color:var(--accent-gold);">★ ${data.imdbRating || 'N/A'}</span></div>
+                    <div class="modal-plot">${data.Plot || 'Plot unavailable.'}</div>
+                    
+                    <div style="font-size:0.8rem; color:#ccc;">Director: <span style="color:#ddd;">${data.Director || 'N/A'}</span></div>
+                    <div style="font-size:0.8rem; color:#ccc;">Cast: <span style="color:#ddd;">${data.Actors || 'N/A'}</span></div>
+
+                    <a href="${trailerUrl}" target="_blank" class="trailer-preview" style="background-image: url('https://placehold.co/600x150/000/ff0000?text=SEARCH+TRAILER');">
+                        <div class="play-icon"></div>
+                        <div class="trailer-text">Search Trailer on YouTube</div>
+                    </a>
+                </div>
+            `;
+            modal.style.display = 'flex';
+            setTimeout(() => { modal.style.opacity = '1'; }, 10);
+        }
+
+        function closeModal() {
+            modal.style.opacity = '0';
+            setTimeout(() => { modal.style.display = 'none'; }, 500);
+        }
+    </script>
+</body>
+</html>
